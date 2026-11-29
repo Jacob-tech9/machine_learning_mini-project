@@ -1,179 +1,197 @@
-# Project Title
+# SetaLens — Mushroom Classification Using Machine Learning
 
-*Replace this title with the name of your project.*
+## Table of Contents
 
-## 1. Project Overview
+- [Team Members](#team-members)
+- [Business Overview](#business-overview)
+- [Business Questions](#business-questions)
+- [Dataset](#dataset)
+- [Data Preparation](#data-preparation)
+- [Machine Learning Analysis](#machine-learning-analysis)
+- [Model Comparison and Key Findings](#model-comparison-and-key-findings)
+- [Limitations](#limitations)
+- [Business Recommendations and Next Steps](#business-recommendations-and-next-steps)
+- [Presentation](#presentation)
+- [Repository Structure](#repository-structure)
+- [How to Run the Project](#how-to-run-the-project)
 
-Provide a brief description of your Machine Learning project and its business context.
+## Team Members
 
-Explain:
+- Marta Atencia — K-Nearest Neighbors
+- Preet — Decision Tree
+- Jacob — Logistic Regression
 
-- What business problem are you trying to address?
-- Why is this problem relevant to the organization or stakeholders?
-- What are the main objectives of your project?
-- How could Machine Learning help address the problem?
-- What type of Machine Learning problem are you solving (classification or regression)?
+## Business Overview
 
-**Final Presentation:** Add a link to your final presentation here when it is available.
+SetaLens is a mobile application concept designed to help mushroom foragers identify potentially poisonous mushrooms. Distinguishing edible from poisonous mushrooms can be challenging, particularly for inexperienced foragers, and incorrect identification can have serious health consequences.
 
-## 2. Research Questions
+The proposed application combines image recognition, contextual information and user-confirmed characteristics in three steps:
 
-List the main questions your project aims to answer.
+1. **Snap & Scan:** Photograph a mushroom to identify visible characteristics and collect contextual information.
+2. **Review & Confirm:** Review the detected characteristics and provide additional details where necessary.
+3. **Get Results:** Receive a classification with appropriate uncertainty and safety guidance.
 
-Consider questions related to:
+This project evaluates the feasibility of the machine learning classification component. Image recognition and mobile application development are outside the current scope.
 
-- What outcome are you trying to predict?
-- Which variables might help explain or predict that outcome?
-- What patterns or relationships are relevant to the business problem?
-- How could the predictions support business decisions?
-- What would constitute a useful predictive model in this context?
+## Business Questions
 
-Clearly define your **target variable** and explain why it is appropriate for the business problem.
+- Can machine learning distinguish edible from poisonous mushrooms using ten selected characteristics?
+- Which classification algorithm achieves the strongest predictive performance while minimising safety-critical errors?
+- How do preprocessing and hyperparameter tuning affect model performance?
+- What further development and validation are required before launching SetaLens?
 
-## 3. Dataset Description
+## Dataset
 
-Describe the datasets used in the project.
+The project uses the [Secondary Mushroom Dataset](https://archive.ics.uci.edu/dataset/848/secondary+mushroom+dataset), created by Dennis Wagner in 2020. The [original data repository](https://mushroom.mathematik.uni-marburg.de/files/) contains the source data and simulation scripts.
 
-Include:
+| Dataset | Description |
+|---|---|
+| Primary | 173 species, with documented categorical characteristics and numerical measurement ranges |
+| Secondary | 61,069 hypothetical mushrooms, generated from 173 species (353 observations per species) |
 
-- Data sources and their origin.
-- Main variables and their meaning.
-- Dataset size and structure.
-- Identification of the target variable and potential predictors.
-- Relationships between datasets, when applicable.
-- Any relevant limitations.
+The secondary dataset contains 20 original features. Ten were selected for their relevance to classification and the proposed product experience.
 
-### Main Data Quality Issues
+| Type | Selected features |
+|---|---|
+| Numerical | `cap-diameter` (cm), `stem-height` (cm), `stem-width` (mm) |
+| Categorical | `cap-color`, `cap-shape`, `does-bruise-or-bleed`, `gill-color`, `has-ring`, `season`, `habitat` |
+| Target | `class`: edible (`e`) or poisonous (`p`) |
 
-Describe the most important data quality problems identified during the initial exploration.
+The poisonous category also includes mushrooms of unknown edibility or not recommended for consumption, as defined in the original dataset documentation. The class distribution is approximately 45% edible and 55% poisonous.
 
-Consider issues such as missing values, duplicated records, inconsistent categories, outliers, or class imbalance, when applicable.
+## Data Preparation
 
-### Data Cleaning and Preparation
+- Load and inspect the primary and secondary datasets, including column names, data types and missing values.
+- Select the secondary dataset for model development and retain the ten selected features and target variable.
+- Confirm that the selected columns contain no missing values and export `cleaned_dataframe.csv`.
+- Remove the exported index column and, in the KNN and Decision Tree notebooks, 166 exact duplicate observations before splitting the data.
+- Apply a stratified 80/20 train-test split with `random_state=0`.
+- Use One-Hot Encoding for categorical features and StandardScaler for numerical features in the KNN and Logistic Regression pipelines. Decision Tree does not require scaling.
 
-Summarize how you addressed these issues and prepared the data for analysis.
+The cleaned export contains 61,069 observations before duplicate removal. KNN and Decision Tree use 60,903 records after deduplication; Logistic Regression retains the original 61,069 observations.
 
-Explain any important decisions related to:
+## Machine Learning Analysis
 
-- Missing values and duplicated records.
-- Categorical encoding and numerical transformations.
-- Feature selection or feature engineering.
-- Outlier treatment, when appropriate.
-- Class imbalance, if applicable.
+Three supervised classification algorithms were evaluated using scikit-learn. In addition to accuracy, the analysis considers macro F1, poisonous recall, edible precision and confusion matrices.
 
-Explain how you prevented **data leakage**, particularly when applying preprocessing transformations or resampling techniques.
+**Safety-critical errors** are poisonous mushrooms incorrectly classified as edible. These have potentially much more serious consequences than edible mushrooms incorrectly classified as poisonous.
 
-## 4. Methodology
+### K-Nearest Neighbors (KNN)
 
-Explain the Machine Learning workflow followed throughout the project.
+KNN classifies mushrooms based on similarities to neighbouring observations. StandardScaler improved test accuracy from 98.94% to 99.22% and reduced safety-critical errors from 63 to 46 (approximately 27%).
 
-Your methodology should cover the relevant aspects of the analysis, including:
+GridSearchCV with five-fold cross-validation evaluated four values of K using accuracy:
 
-- **Exploratory Data Analysis (EDA):** How did you explore the data, identify patterns, and investigate relationships between variables?
+| K | Mean CV accuracy |
+|---:|---:|
+| 3 | 99.07% |
+| 5 | 98.92% |
+| 7 | 98.79% |
+| 11 | 98.40% |
 
-- **Data Splitting:** How did you divide the data into training and test sets? Did you use stratification for classification, when appropriate? How did you ensure reproducibility?
+Although K = 3 achieved the highest CV accuracy, K = 5 was selected because it incorrectly classified one fewer poisonous mushroom as edible on the test set (46 versus 47). This is a provisional safety-driven choice, requiring independent validation because test results influenced selection.
 
-- **Preprocessing:** Which transformations did you apply, and why? Did you use scikit-learn pipelines to organize the workflow and prevent data leakage?
+The selected model achieved 99.36% training accuracy and 99.21% macro F1. The training-test accuracy gap was only 0.14 percentage points.
 
-- **Model Selection:** Which Machine Learning algorithms did you consider, and why were they appropriate for the problem?
+### Decision Tree
 
-- **Model Comparison:** Train and compare at least three Machine Learning models using a consistent evaluation methodology.
+The initial tree, restricted to a maximum depth of five, achieved 68.22% test accuracy, indicating underfitting. GridSearchCV with five-fold stratified cross-validation evaluated 36 combinations of maximum depth, minimum leaf size and class weights, using balanced accuracy for selection.
 
-- **Evaluation Metrics:** Which metrics did you select, and why are they appropriate for the business problem? Consider the implications of different types of prediction errors.
+The selected configuration used unrestricted depth, `min_samples_leaf=1` and `class_weight="balanced"`. Tuning substantially improved test accuracy and reduced safety-critical errors from 1,900 to 135. Perfect training accuracy indicates a risk of overfitting.
 
-- **Model Validation:** How did you evaluate model performance and assess its ability to generalize to unseen data?
+Feature importance identified stem width, stem height and cap diameter as the most influential features in the fitted tree.
 
-- **Class Imbalance (if applicable):** Did you investigate the distribution of the target classes? If necessary, which techniques did you consider to address imbalance, and how did you evaluate their impact?
+### Logistic Regression
 
-- **Model Selection and Interpretation:** How did you select your final model? What can you learn from its predictions, coefficients, feature importances, or other interpretation methods, when applicable?
+Logistic Regression provides a linear classification baseline. Its original training and test accuracies were 68.87% and 69.39%, suggesting underfitting rather than substantial overfitting.
 
-Explain the reasoning behind your methodological choices rather than simply listing the algorithms or Python libraries used.
+Hyperparameter tuning evaluated regularisation strength (`C`) and class weights. Although test accuracy improved to 70.48% and macro F1 increased from 68.76% to 70.32%, poisonous recall decreased from 75.29% to 70.04%, resulting in 356 additional safety-critical errors.
 
-## 5. Key Findings
+## Model Comparison and Key Findings
 
-Summarize the most relevant results of your analysis.
+| Test metric | KNN (K = 5) | Tuned Decision Tree | Tuned Logistic Regression |
+|---|---:|---:|---:|
+| Accuracy | **99.22%** | 98.01% | 70.48% |
+| Poisonous recall | **99.32%** | 98.00% | 70.04% |
+| Poisonous predicted as edible | **46** | 135 | 2,031 |
+| Test observations | 12,181 | 12,181 | 12,214 |
 
-Support your findings with appropriate evidence, including:
+KNN is the preferred candidate for further development based on its observed performance. The Decision Tree also performed strongly after tuning, while Logistic Regression struggled to capture the more complex relationships in the data.
 
-- Relevant findings from exploratory data analysis.
-- A comparison of the performance of the evaluated models.
-- Appropriate evaluation metrics and visualizations.
-- Identification of the best-performing model according to your chosen criteria.
-- Interpretation of the results in relation to the business problem.
+The results demonstrate that preprocessing and hyperparameter selection can substantially affect classification performance, and that improving overall accuracy does not necessarily reduce safety-critical errors.
 
-Where appropriate, discuss potential overfitting, underfitting, class imbalance, or differences between training and validation performance.
+The comparison is indicative rather than fully controlled because duplicate handling and tuning metrics differ across notebooks. Even the strongest model makes potentially dangerous errors and is not validated for consumption decisions.
 
-Avoid drawing conclusions that are not supported by the available evidence.
+## Limitations
 
-## 6. Conclusions
+- **Simulated dataset:** Artificially generated observations may not capture the natural variability of real-world mushrooms.
+- **Limited species coverage:** Only 173 species are represented, leaving performance on unseen species uncertain.
+- **Potential data similarity:** Highly similar simulated observations may appear across training and test sets even after exact duplicates are removed, potentially inflating performance.
+- **Single data source:** Performance on independent datasets remains unverified.
 
-Explain how your findings address the original research questions.
+## Business Recommendations and Next Steps
 
-In particular:
+1. **Expand and diversify the dataset.** Incorporate expert-verified real-world observations and increase species coverage.
 
-- How well does your selected model address the predictive problem?
-- Which factors appear most relevant to the predictions, when they can be meaningfully interpreted?
-- What are the main limitations of your model and analysis?
-- How could the model's predictions support business decisions?
-- What recommendations would you make based on your findings?
+2. **Strengthen model reliability.** Standardise evaluation across models, prioritise poisonous recall and edible precision, introduce inconclusive predictions and validate performance independently with mycologists.
 
-Distinguish between **predictive performance** and **business usefulness**.
+3. **Develop a functional prototype.** Integrate image recognition, contextual information and user-confirmed characteristics with the classification component.
 
-Justify your conclusions using the results of your analysis.
+4. **Launch a controlled beta.** Following independent validation and expert review, release an educational identification-support product that clearly communicates uncertainty and does not provide consumption approval.
 
-## 7. Next Steps
+5. **Learn, iterate and scale.** Gather user feedback and expert-verified observations, monitor safety-critical errors and progressively expand availability as reliability and usability improve.
 
-Describe possible improvements, additional analyses, or future work.
+## Presentation
 
-Consider:
+The `slides/` directory contains the project presentation, covering the business concept, proposed user journey, dataset, model results, limitations and product development recommendations.
 
-- Additional data that could improve model performance.
-- Further feature engineering or model optimization.
-- Alternative algorithms or validation strategies.
-- Potential challenges when applying the model to new data.
-- How the model could be monitored or improved over time.
+## Repository Structure
 
-## 8. Repository Structure
-
-The project follows this directory structure:
+## Repository Structure
 
 ```text
+machine_learning_mini-project/
 ├── data/
-│   ├── raw/           # Original datasets
-│   └── clean/         # Processed datasets
-├── notebooks/         # Jupyter notebooks
-├── figures/           # Charts and visualizations
-├── slides/            # Final presentation or link
-├── models/            # Trained models and pipelines
-├── config.yaml        # Project file paths
-├── pyproject.toml     # Python dependencies
-└── uv.lock            # Locked dependency versions
+│   ├── raw/                              # Original datasets and documentation
+│   │   ├── primary_data.csv              # Species-level mushroom data
+│   │   ├── primary_data_meta.txt         # Primary dataset documentation
+│   │   ├── secondary_data.csv            # Simulated mushroom observations
+│   │   └── secondary_data_meta.txt       # Secondary dataset documentation
+│   └── clean/                            # Processed data
+│       └── cleaned_dataframe.csv         # Cleaned dataset for model training
+├── figures/                              # Visualisations and supporting graphics
+├── models/                               # Machine learning model outputs
+├── notebooks/
+│   ├── data_cleanup.ipynb                # Data exploration, cleaning and feature selection
+│   ├── KNN_model.ipynb                   # KNN training, tuning and evaluation
+│   ├── DT_model.ipynb                    # Decision Tree training, tuning and evaluation
+│   └── logistic_regression_model.ipynb   # Logistic Regression training, tuning and evaluation
+├── slides/                               # Final project presentation
+├── config.yaml                           # Project configuration and data paths
+├── pyproject.toml                        # Python project configuration and dependencies
+├── uv.lock                               # Locked dependencies for reproducibility
+└── README.md                             # Project documentation
 ```
 
-Each directory contains its own README with additional information about file organization and naming conventions.
+## How to Run the Project
 
-### Trained Model or Pipeline
+1. Clone the repository and navigate to its root directory.
 
-Your final repository must include **at least one trained model or pipeline** saved in the `models/` directory using `joblib`.
+2. Install the locked dependencies and launch Jupyter:
 
-Whenever possible, save the complete preprocessing and modeling pipeline so that it can be reused without retraining.
+   ```bash
+   uv sync --locked
+   uv run jupyter notebook
+   ```
 
-Document:
+3. Run `notebooks/data_cleanup.ipynb`. Ensure the raw datasets are in `data/raw/` and move the exported `cleaned_dataframe.csv` to `data/clean/` if necessary.
 
-- The filename and location of the saved model or pipeline.
-- The expected input features and their format.
-- The steps required to load the model and generate predictions.
-- The model's purpose and main evaluation results.
+4. Run the KNN, Decision Tree and Logistic Regression notebooks independently from the `notebooks/` directory to reproduce the model analysis.
 
-The submitted model should be usable with the dependencies specified in `pyproject.toml` and `uv.lock`.
+5. Review the classification reports, confusion matrices and cross-validation results.
 
-Refer to `models/README.md` for additional instructions.
+The main Python libraries used are pandas, NumPy, scikit-learn, Matplotlib and Seaborn.
 
-## 9. Team Members
+---
 
-| Name | Role | Main Contributions |
-|---|---|---|
-| ... | Project Manager | ... |
-| ... | Team Member | ... |
-| ... | Team Member | ... |
-
+*Developed as part of the Ironhack Data Analytics Bootcamp. SetaLens is an educational product concept, not a validated mushroom identification or consumption safety system. Its predictions must not be used to determine whether a mushroom is safe to consume.*
