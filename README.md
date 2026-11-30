@@ -17,9 +17,10 @@
 
 ## Team Members
 
-- Marta Atencia — K-Nearest Neighbors
-- Preet — Decision Tree
-- Jacob — Logistic Regression
+- Marta
+- Preeti
+- Jacob
+- Justine
 
 ## Business Overview
 
