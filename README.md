@@ -98,12 +98,11 @@ Although K = 3 achieved the highest CV accuracy, K = 5 was selected because it i
 The selected model achieved 99.36% training accuracy and 99.21% macro F1. The training-test accuracy gap was only 0.14 percentage points.
 
 ### Decision Tree
+The depth-five baseline achieved 68.22% test accuracy, indicating underfitting. GridSearchCV evaluated 36 configurations using five-fold stratified cross-validation and selected max_depth=None, min_samples_leaf=1 and class_weight="balanced".
 
-The initial tree, restricted to a maximum depth of five, achieved 68.22% test accuracy, indicating underfitting. GridSearchCV with five-fold stratified cross-validation evaluated 36 combinations of maximum depth, minimum leaf size and class weights, using balanced accuracy for selection.
+The tuned tree achieved 98.01% test accuracy, 98.0% poisonous recall and 0.9792 CV balanced accuracy. Poisonous mushrooms classified as edible decreased from 1,900 to 135. Training accuracy reached 100%, suggesting some overfitting. Grid search took 57.73 seconds.
 
-The selected configuration used unrestricted depth, `min_samples_leaf=1` and `class_weight="balanced"`. Tuning substantially improved test accuracy and reduced safety-critical errors from 1,900 to 135. Perfect training accuracy indicates a risk of overfitting.
-
-Feature importance identified stem width, stem height and cap diameter as the most influential features in the fitted tree.
+Stem width, stem height and cap diameter had the highest feature importances.
 
 ### Logistic Regression
 
