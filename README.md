@@ -12,8 +12,11 @@
 - [Limitations](#limitations)
 - [Business Recommendations and Next Steps](#business-recommendations-and-next-steps)
 - [Presentation](#presentation)
+- [Dashboard](#how-to-run-dasboard-in-streamlit)
 - [Repository Structure](#repository-structure)
 - [How to Run the Project](#how-to-run-the-project)
+
+
 
 ## Team Members
 
@@ -106,16 +109,16 @@ Feature importance identified stem width, stem height and cap diameter as the mo
 
 Logistic Regression provides a linear classification baseline. Its original training and test accuracies were 68.87% and 69.39%, suggesting underfitting rather than substantial overfitting.
 
-Hyperparameter tuning evaluated regularisation strength (`C`) and class weights. Although test accuracy improved to 70.48% and macro F1 increased from 68.76% to 70.32%, poisonous recall decreased from 75.29% to 70.04%, resulting in 356 additional safety-critical errors.
+Hyperparameter tuning evaluated regularisation strength (`C`) and class weights. Although test accuracy improved to 70.31% and macro F1 increased from 68.76% to 70.32%, poisonous recall decreased from 75.29% to 70.04%, resulting in 356 additional safety-critical errors.
 
 ## Model Comparison and Key Findings
 
 | Test metric | KNN (K = 5) | Tuned Decision Tree | Tuned Logistic Regression |
 |---|---:|---:|---:|
-| Accuracy | **99.22%** | 98.01% | 70.48% |
-| Poisonous recall | **99.32%** | 98.00% | 70.04% |
-| Poisonous predicted as edible | **46** | 135 | 2,031 |
-| Test observations | 12,181 | 12,181 | 12,214 |
+| Accuracy | **99.22%** | 98.01% | 70.31% |
+| Poisonous recall | **99.32%** | 98.00% | 69.55% |
+| Poisonous predicted as edible | **46** | 135 | 2,0541 |
+| Test observations | 12,181 | 12,181 | 12,181 |
 
 KNN is the preferred candidate for further development based on its observed performance. The Decision Tree also performed strongly after tuning, while Logistic Regression struggled to capture the more complex relationships in the data.
 
