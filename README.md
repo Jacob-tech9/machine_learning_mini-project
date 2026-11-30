@@ -146,7 +146,9 @@ The comparison is indicative rather than fully controlled because duplicate hand
 
 The `slides/` directory contains the project presentation, covering the business concept, proposed user journey, dataset, model results, limitations and product development recommendations.
 
-## Repository Structure
+## Dashboard(Streamlit)
+
+Run it from the project root using the command - streamlit run streamlit_app.py
 
 ## Repository Structure
 
