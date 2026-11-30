@@ -9,32 +9,35 @@ COLORS = {"Decision tree": "#2A9D8F", "KNN": "#F4A261", "Logistic regression": "
 GREEN, AMBER, RED = "#2F7D5B", "#E9C46A", "#B93A32"
 MODEL_SCALE = alt.Scale(domain=list(COLORS), range=list(COLORS.values()))
 
-# results copied from the team comparison table
-# decision tree and KNN: 12,181 test mushrooms; logistic regression: 12,214 (split before duplicates were dropped)
+# Decision tree and KNN results come from the team comparison table.
+# Logistic regression results/settings come from logistic_regression_model.ipynb.
+# All three models use the same split sizes: 48,722 training and 12,181 test rows.
+# Each reported test set contains 5,436 edible and 6,745 poisonous mushrooms.
 # replace this block with pd.read_csv(...) once the results csv files are merged
 results = pd.DataFrame({
     "Model": ["Decision tree", "KNN", "Logistic regression"],
-    "Test accuracy (%)": [98.01, 99.22, 70.48],
-    "Test mistakes": [242, 95, 3606],
-    "Poisonous called edible": [135, 46, 2031],
-    "Poisonous recall (%)": [98.0, 99.32, 70.04],
-    "Macro F1": [0.98, 0.9921, 0.70],
-    "CV balanced acc": [0.9792, 0.9906, 0.6944],
-    "CV recall (poisonous)": [0.9828, 0.9930, 0.6900],
-    "CV precision (edible)": [0.9786, 0.9913, 0.6450],
-    "Train - CV gap": [0.0204, 0.0091, 0.0009],
-    "Grid search time (s)": [57.73, 2038.24, 18.32],
+    "Test accuracy (%)": [98.01, 99.22, 70.31],
+    "Test mistakes": [242, 95, 3617],
+    "Poisonous called edible": [135, 46, 2054],
+    "Poisonous recall (%)": [98.0, 99.32, 69.55],
+    "Macro F1": [0.98, 0.9921, 0.7017],
+    "CV balanced acc": [0.9792, 0.9906, 0.6947],
+    "CV recall (poisonous)": [0.9828, 0.9930, 0.6914],
+    "CV precision (edible)": [0.9786, 0.9913, 0.6458],
+    "Train - CV gap": [0.0204, 0.0091, 0.0004],
+    "Grid search time (s)": [57.73, 2038.24, 17.97],
 }).set_index("Model")
 
 best_params = {"Decision tree": "max_depth None, min_samples_leaf 1, class_weight balanced",
                "KNN": "n_neighbors 5, weights uniform",
-               "Logistic regression": "C 1, class_weight balanced"}
+               "Logistic regression": "C 0.01, class_weight balanced (max_iter 1000)"}
 
 # [[edible->edible, edible->poisonous], [poisonous->edible, poisonous->poisonous]]
-# tree from the notebook plot; KNN and logistic regression worked out from their mistake counts
+# Tree: original notebook plot; KNN: reconstructed from reported counts.
+# Logistic regression: exact counts from the tuned notebook confusion matrix.
 matrices = {"Decision tree": [[5329, 107], [135, 6610]],
             "KNN": [[5387, 49], [46, 6699]],
-            "Logistic regression": [[3861, 1575], [2031, 4747]]}
+            "Logistic regression": [[3873, 1563], [2054, 4691]]}
 
 # top 15 feature importances of the tuned tree (from the notebook output)
 importances = pd.DataFrame({
@@ -78,12 +81,13 @@ def confusion(name):
 
 st.title("Edible or poisonous? Model comparison")
 st.caption("Simulated data, 10 features. For a class project, never use it to decide what is safe to eat.")
+st.caption("All three models used 48,722 training observations and 12,181 test observations.")
 
 tabs = st.tabs(["Overview", "Safety", "Confusion matrices", "Validation", "Run time", "Tree features", "Data and method", "Limitations"])
 
 with tabs[0]:
-    st.info("Main question: how many poisonous mushrooms does each model call edible? KNN is the safest, "
-            "the decision tree is the fastest to train, and logistic regression is not usable.")
+    st.info("Main question: how many poisonous mushrooms does each model call edible? KNN has the fewest reported "
+            "dangerous errors, while logistic regression misses 2,054 poisonous mushrooms.")
     cols = st.columns(3)
     for col, (name, row) in zip(cols, results.iterrows()):
         col.metric(name, f"{row['Test accuracy (%)']:.2f}% accuracy",
@@ -102,7 +106,8 @@ with tabs[0]:
 """)
 
 with tabs[1]:
-    st.caption("Test set: 12,181 mushrooms (6,745 poisonous) for the tree and KNN; 12,214 (6,778 poisonous) for logistic regression.")
+    st.caption("Test-set size for all three models: 12,181 mushrooms, "
+               "including 5,436 edible and 6,745 poisonous observations.")
     a, b = st.columns(2)
     with a:
         model_bar("Poisonous called edible", "Poisonous mushrooms called edible (lower is better)")
@@ -116,7 +121,7 @@ with tabs[2]:
     for col, name in zip(st.columns(3), matrices):
         with col:
             confusion(name)
-    st.caption("All Model matrices are worked out from their mistake counts.")
+    st.caption("Each confusion matrix summarizes 12,181 test predictions.")
 
 with tabs[3]:
     model_bar("Train - CV gap", "Train - CV gap (overfitting check)", fmt="{:.4f}")
@@ -141,14 +146,14 @@ with tabs[6]:
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Rows", "60,903", "after dropping 166 duplicates", delta_color="off")
     c2.metric("Species behind the data", "173")
-    c3.metric("Train / test", "48,722 / 12,181")
+    c3.metric("Train / test (all models)", "48,722 / 12,181")
     c4.metric("Features", "10", "3 numeric, 7 categorical", delta_color="off")
     st.markdown("""
 - **Data:** UCI Secondary Mushroom dataset, simulated from 173 real species.
-- **Classes:** training set 44.6% edible and 55.4% poisonous; test set 5,436 edible and 6,745 poisonous.
+- **Test classes (all three models):** 5,436 edible and 6,745 poisonous mushrooms, totaling 12,181 observations.
 - **Features:** cap-diameter, stem-height, stem-width, cap-color, cap-shape, does-bruise-or-bleed, gill-color, has-ring, season, habitat.
-- **Same setup for every model:** 80/20 stratified split, random seed 0, 5-fold stratified cross-validation, same scorers. Logistic regression was scored on an older split of 12,214 test mushrooms.
-- **Tuning:** grid search with balanced accuracy as the selection metric; the test set was used only once at the end.
+- **Train/test split sizes (all three models):** 48,722 training and 12,181 test observations, using an 80/20 stratified split. The uploaded logistic regression notebook uses random seed 0 and 5-fold shuffled stratified cross-validation.
+- **Tuning:** the logistic regression grid searches C = 0.01, 0.1, 1, 10, 100 and class_weight = None or balanced, selecting by CV balanced accuracy. Its reported runtime of 17.97 seconds measures one timed grid-search call.
 """)
 
 with tabs[7]:
@@ -164,11 +169,10 @@ with tabs[7]:
 - With fewer features, some mushrooms fit several species with different edibility, and the models cannot tell them apart.
 - An app could only collect some of these features reliably from photos, for example measuring stem width by eye is hard.
 """)
-    st.subheader("The best model (KNN)")
+    st.subheader("Highest reported test accuracy (KNN)")
     st.error("""
-- It scores the best (99.22% accuracy, 46 poisonous called edible), but that does not make it safe: about 0.7% of poisonous mushrooms are still predicted as edible.
+- It has the highest reported test accuracy (99.22%, 46 poisonous called edible), but about 0.7% of poisonous mushrooms are still predicted as edible. This does not make it safe for real use.
 - KNN works by finding the closest training rows, which suits simulated data full of look-alikes. Its high score may drop more than the others on new species.
-- It cannot explain its answers, while the decision tree at least shows which features it used.
 - It is slow: every prediction is compared with all the training rows, and its grid search took about 2,038 seconds.
 """)
     st.subheader("Technical")
