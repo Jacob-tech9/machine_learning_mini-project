@@ -150,6 +150,8 @@ The `slides/` directory contains the project presentation, covering the business
 
 ## Dashboard(Streamlit)
 
+The interactive Streamlit dashboard compares all three models using performance metrics, confusion matrices, missed poisonous mushrooms and runtime, and displays feature importance for the decision tree.
+
 Run it from the project root using the command - streamlit run streamlit_app.py
 
 ## Repository Structure
