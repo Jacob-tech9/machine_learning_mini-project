@@ -172,6 +172,7 @@ machine_learning_mini-project/
 ├── pyproject.toml                        # Python project configuration and dependencies
 ├── uv.lock                               # Locked dependencies for reproducibility
 └── README.md                             # Project documentation
+└── streamlit_app.py                      # Streamlit dashboard comparing the three models
 ```
 
 ## How to Run the Project
